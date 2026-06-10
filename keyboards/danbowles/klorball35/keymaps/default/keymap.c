@@ -4,30 +4,68 @@
 #include QMK_KEYBOARD_H
 
 enum layers {
-    _BASE,
-    _LOWER,
-    _RAISE
+  _QWERTY = 0,
+  _SYM,
+  _NAV,
+  _SCROLL,
+  _MOUSE,
 };
 
+#define SPC_SYM LT(_SYM, KC_SPC)
+#define ENT_NAV LT(_NAV, KC_ENT)
+#define WD_L LGUI(LCTL(KC_LEFT))
+#define WD_R LGUI(LCTL(KC_RIGHT))
+#define MO_ADJ MO(_ADJUST)
+
+#define TAB_MSE LT(_MOUSE, KC_TAB)
+
+#define G_A MT(MOD_LGUI, KC_A)
+#define A_S MT(MOD_LALT, KC_S)
+#define C_D MT(MOD_LCTL, KC_D)
+#define S_F MT(MOD_LSFT, KC_F)
+
+#define ESC_SCR LT(_SCROLL, KC_ESC)
+#define M_SCR LT(_SCROLL, KC_ESC)
+
+#define S_J   MT(MOD_RSFT, KC_J)
+#define C_K   MT(MOD_LCTL, KC_K)
+#define A_L   MT(MOD_LALT, KC_L)
+#define G_SC  MT(MOD_LGUI, KC_SEMICOLON)
+
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    [_BASE] = LAYOUT(
-        KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,
-        KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN,
-        KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,
-                                      KC_LGUI, KC_ENT, KC_SPC, KC_ENT, KC_BSPC
+    [_QWERTY] = LAYOUT(
+      KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,                          KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,
+      G_A ,     A_S,      C_D,      S_F,      KC_G,                          KC_H,     S_J,      C_K,      A_L,      G_SC,
+      KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,                          KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,
+                          ESC_SCR,  TAB_MSE,  SPC_SYM,          ENT_NAV,  KC_BSPC
     ),
 
-    [_LOWER] = LAYOUT(
-        KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                         KC_6,    KC_7,    KC_8,    KC_9,    KC_0,
-        KC_TAB,  KC_ESC,  KC_LCTL, KC_LSFT, KC_LALT,                      KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_QUOT,
-        _______, _______, _______, _______, _______,                      _______, _______, KC_MINS, KC_EQL,  KC_BSLS,
-                                      _______, _______, KC_BSPC, KC_DEL,  _______
+    [_SYM] = LAYOUT(
+      KC_1,     KC_2,     KC_3,     KC_4,     KC_5,                          KC_6,     KC_7,     KC_8,     KC_9,     KC_0,
+      KC_GRV,   _______,  _______,  _______,  _______,                       KC_EQL,   KC_LBRC,  KC_RBRC,  KC_MINS,  KC_QUOT,
+      _______,  _______,  _______,  _______,  _______,                       _______,  _______,  _______,  _______,  KC_BSLS,
+                          _______,  _______,  _______,                       _______,  _______
     ),
 
-    [_RAISE] = LAYOUT(
-        KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC,                      KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN,
-        KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,                        KC_HOME, KC_PGDN, KC_PGUP, KC_END,  KC_DQUO,
-        QK_BOOT, KC_F5,   KC_F6,   KC_F7,   KC_F8,                        _______, _______, KC_UNDS, KC_PLUS, KC_PIPE,
-                                      _______, _______, KC_BSPC, KC_DEL,  _______
+    [_NAV] = LAYOUT(
+      _______,  _______,  _______,  _______,  _______,                       _______,  KC_HOME,  _______,  KC_END,   _______,
+      _______,  _______,  _______,  _______,  _______,                       KC_LEFT,  KC_DOWN,  KC_UP,    KC_RIGHT, _______,
+      _______,  _______,  _______,  _______,  _______,                       _______,  WD_L,     WD_R,     _______,  _______,
+                          _______,  _______,  _______,                       _______,  _______
+    ),
+
+    [_SCROLL] = LAYOUT(
+      _______,  _______,  _______,  _______,  _______,                       _______,  _______,  _______,  _______,  _______,
+      _______,  _______,  _______,  _______,  _______,                       _______,  MS_BTN1,  MS_BTN3,  MS_BTN2,  _______,
+      _______,  _______,  _______,  _______,  _______,                       _______,  _______,  _______,  _______,  _______,
+                          _______,  _______,  _______,                       _______,  _______
+    ),
+
+    [_MOUSE] = LAYOUT(
+      _______,  _______,  _______,  _______,  _______,                       _______,  _______,  _______,  _______,  _______,
+      _______,  _______,  _______,  _______,  _______,                       _______,  MS_BTN1,  MS_BTN3,  MS_BTN2,  _______,
+      _______,  _______,  _______,  _______,  _______,                       _______,  _______,  _______,  _______,  _______,
+                          _______,  _______,  _______,                       _______,  _______
     )
 };

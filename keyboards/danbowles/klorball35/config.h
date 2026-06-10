@@ -12,6 +12,11 @@
 #define PMW33XX_CPI 700
 #define SPLIT_POINTING_ENABLE
 
+#define POINTING_DEVICE_AUTO_MOUSE_ENABLE
+#define AUTO_MOUSE_DEFAULT_LAYER 4   // the layer to jump to
+#define AUTO_MOUSE_TIME 650          // ms before it deactivates
+#define AUTO_MOUSE_THRESHOLD 1       // movement needed to trigger
+
 #define SPLIT_USB_DETECT
 #define MASTER_LEFT
 
