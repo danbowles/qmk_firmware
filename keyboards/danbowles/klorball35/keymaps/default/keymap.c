@@ -25,19 +25,36 @@ enum layers {
 #define S_F MT(MOD_LSFT, KC_F)
 
 #define ESC_SCR LT(_SCROLL, KC_ESC)
-#define M_SCR LT(_SCROLL, KC_ESC)
+#define M_SCR LT(_SCROLL, KC_M)
 
 #define S_J   MT(MOD_RSFT, KC_J)
 #define C_K   MT(MOD_LCTL, KC_K)
 #define A_L   MT(MOD_LALT, KC_L)
 #define G_SC  MT(MOD_LGUI, KC_SEMICOLON)
 
+#define SCROLL_DIVISOR 8
+
+static int16_t scroll_h;
+static int16_t scroll_v;
+
+static int8_t scroll_step(int16_t *accum) {
+    int16_t step = *accum / SCROLL_DIVISOR;
+
+    if (step > 127) {
+        step = 127;
+    } else if (step < -127) {
+        step = -127;
+    }
+
+    *accum -= step * SCROLL_DIVISOR;
+    return (int8_t)step;
+}
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_QWERTY] = LAYOUT(
       KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,                          KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,
       G_A ,     A_S,      C_D,      S_F,      KC_G,                          KC_H,     S_J,      C_K,      A_L,      G_SC,
-      KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,                          KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,
+      KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,                          KC_N,     M_SCR,    KC_COMM,  KC_DOT,   KC_SLSH,
                           ESC_SCR,  TAB_MSE,  SPC_SYM,          ENT_NAV,  KC_BSPC
     ),
 
@@ -69,3 +86,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                           _______,  _______,  _______,                       _______,  _______
     )
 };
+
+void pointing_device_init_user(void) {
+    set_auto_mouse_layer(_MOUSE);
+    set_auto_mouse_enable(true);
+}
+
+report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
+    if (layer_state_is(_SCROLL)) {
+        scroll_h += mouse_report.x;
+        scroll_v += mouse_report.y;
+
+        mouse_report.h = scroll_step(&scroll_h);
+        mouse_report.v = -scroll_step(&scroll_v);
+        mouse_report.x = 0;
+        mouse_report.y = 0;
+    } else {
+        scroll_h = 0;
+        scroll_v = 0;
+    }
+
+    return mouse_report;
+}
